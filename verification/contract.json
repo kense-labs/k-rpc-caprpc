@@ -1,0 +1,8 @@
+{
+  "scope": "能力引用远程对象调用表（Cap-RPC）：管理有界对象能力句柄、引用计数/撤销拦截及流水线调用深度限制。",
+  "domain": "存在/未知/已撤销能力 ID、方法编号边界及流水线深度上限组合。",
+  "mutant": [
+    "pipeline_depth > tbl.max_pipeline",
+    "pipeline_depth >= tbl.max_pipeline"
+  ]
+}
