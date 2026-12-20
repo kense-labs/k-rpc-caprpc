@@ -23,5 +23,13 @@ fn main() {
     var tbl2 = rpc_caprpc::new_table(2);
     assert(rpc_caprpc::export_cap(tbl2, 1, 10));
     assert(rpc_caprpc::call_object(tbl2, 1, 0, 2).ok);
+    // diagnostic coverage
+    assert(rpc_caprpc::caprpc_diagnostic(0) == "ok");
+    assert(rpc_caprpc::caprpc_diagnostic(1) == "capability_not_found");
+    assert(rpc_caprpc::caprpc_diagnostic(2) == "capability_released_or_revoked");
+    assert(rpc_caprpc::caprpc_diagnostic(3) == "invalid_method_id");
+    assert(rpc_caprpc::caprpc_diagnostic(4) == "pipeline_depth_exceeded");
+    assert(rpc_caprpc::caprpc_diagnostic(99) == "unknown_caprpc_error");
+    assert(rpc_caprpc::caprpc_diagnostic(-1) == "unknown_caprpc_error");
     print("E2E OK");
 }
