@@ -1,6 +1,6 @@
 # k-rpc-caprpc
 
-K0468 · 对象引用调用 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0468 · 对象引用调用 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 能力引用远程对象调用表（Cap-RPC）：管理有界对象能力句柄、引用计数/撤销拦截及流水线调用深度限制。
 
@@ -11,7 +11,7 @@ K0468 · 对象引用调用 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import rpc_caprpc;`：
 
 ```sh
-k add kense-labs/k-rpc-caprpc --version "^0.1.0"
+k add kense-labs/k-rpc-caprpc --version "^0.1.1"
 k lock
 k audit
 ```
