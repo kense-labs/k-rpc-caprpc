@@ -1,6 +1,6 @@
 namespace rpc_caprpc;
 import std;
-import .internal.core;
+import .internal.rpc_caprpc_core;
 
 struct CapTable {
     cap_ids:      i64[16]  = [0; 16],
@@ -35,7 +35,7 @@ fn caprpc_diagnostic(rc: i64) -> const u8[:] {
 
 fn export_cap(tbl: CapTable&, cap_id: i64, iface_id: i64) -> bool {
     if cap_id <= 0 || iface_id <= 0 || tbl.count >= 16 { return false; }
-    if core::find_cap(tbl.cap_ids, tbl.count, cap_id) >= 0 { return false; }
+    if rpc_caprpc_core::find_cap(tbl.cap_ids, tbl.count, cap_id) >= 0 { return false; }
     tbl.cap_ids[tbl.count] = cap_id;
     tbl.iface_ids[tbl.count] = iface_id;
     tbl.alive[tbl.count] = true;
@@ -45,14 +45,14 @@ fn export_cap(tbl: CapTable&, cap_id: i64, iface_id: i64) -> bool {
 }
 
 fn release_cap(tbl: CapTable&, cap_id: i64) -> bool {
-    let idx = core::find_cap(tbl.cap_ids, tbl.count, cap_id);
+    let idx = rpc_caprpc_core::find_cap(tbl.cap_ids, tbl.count, cap_id);
     if idx < 0 { return false; }
     tbl.alive[idx] = false;
     return true;
 }
 
 fn call_object(tbl: CapTable&, cap_id: i64, method_id: i64, pipeline_depth: i64) -> CapCallResult {
-    let idx = core::find_cap(tbl.cap_ids, tbl.count, cap_id);
+    let idx = rpc_caprpc_core::find_cap(tbl.cap_ids, tbl.count, cap_id);
     if idx < 0 {
         return CapCallResult { ok: false, rc: 1, .. };
     }
