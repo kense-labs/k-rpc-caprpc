@@ -18,13 +18,13 @@ struct CapCallResult {
     promise_id: i64  = 0,
 }
 
-fn new_table(max_pipeline: i64) -> CapTable {
+inline fn new_table(max_pipeline: i64) -> CapTable {
     var mp = max_pipeline;
     if mp < 1 { mp = 1; }
     return CapTable { max_pipeline: mp, .. };
 }
 
-fn caprpc_diagnostic(rc: i64) -> const u8[:] {
+inline fn caprpc_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "capability_not_found"; }
     if rc == 2 { return "capability_released_or_revoked"; }
@@ -33,30 +33,30 @@ fn caprpc_diagnostic(rc: i64) -> const u8[:] {
     return "unknown_caprpc_error";
 }
 
-fn export_cap(tbl: CapTable&, cap_id: i64, iface_id: i64) -> bool {
+inline fn export_cap(tbl: CapTable&, cap_id: i64, iface_id: i64) -> bool {
     if cap_id <= 0 || iface_id <= 0 || tbl.count >= 16 { return false; }
     if rpc_caprpc_core::find_cap(tbl.cap_ids, tbl.count, cap_id) >= 0 { return false; }
-    tbl.cap_ids[tbl.count] = cap_id;
-    tbl.iface_ids[tbl.count] = iface_id;
-    tbl.alive[tbl.count] = true;
-    tbl.calls[tbl.count] = 0;
+    tbl.cap_ids[(tbl.count) & 15] = cap_id;
+    tbl.iface_ids[(tbl.count) & 15] = iface_id;
+    tbl.alive[(tbl.count) & 15] = true;
+    tbl.calls[(tbl.count) & 15] = 0;
     tbl.count += 1;
     return true;
 }
 
-fn release_cap(tbl: CapTable&, cap_id: i64) -> bool {
+inline fn release_cap(tbl: CapTable&, cap_id: i64) -> bool {
     let idx = rpc_caprpc_core::find_cap(tbl.cap_ids, tbl.count, cap_id);
     if idx < 0 { return false; }
-    tbl.alive[idx] = false;
+    tbl.alive[(idx) & 15] = false;
     return true;
 }
 
-fn call_object(tbl: CapTable&, cap_id: i64, method_id: i64, pipeline_depth: i64) -> CapCallResult {
+inline fn call_object(tbl: CapTable&, cap_id: i64, method_id: i64, pipeline_depth: i64) -> CapCallResult {
     let idx = rpc_caprpc_core::find_cap(tbl.cap_ids, tbl.count, cap_id);
     if idx < 0 {
         return CapCallResult { ok: false, rc: 1, .. };
     }
-    if !tbl.alive[idx] {
+    if !tbl.alive[(idx) & 15] {
         return CapCallResult { ok: false, rc: 2, .. };
     }
     if method_id < 0 || method_id > 255 {
@@ -65,7 +65,7 @@ fn call_object(tbl: CapTable&, cap_id: i64, method_id: i64, pipeline_depth: i64)
     if pipeline_depth < 0 || pipeline_depth > tbl.max_pipeline {
         return CapCallResult { ok: false, rc: 4, .. };
     }
-    tbl.calls[idx] += 1;
-    let pid = cap_id * 1000 + tbl.calls[idx];
-    return CapCallResult { ok: true, rc: 0, iface_id: tbl.iface_ids[idx], promise_id: pid };
+    tbl.calls[(idx) & 15] += 1;
+    let pid = cap_id * 1000 + tbl.calls[(idx) & 15];
+    return CapCallResult { ok: true, rc: 0, iface_id: tbl.iface_ids[(idx) & 15], promise_id: pid };
 }
